@@ -1,4 +1,5 @@
 import java.io.*;
+import java.util.ArrayList;
 
 /**
  * This is the provided NumberTriangle class to be used in this coding task.
@@ -118,26 +119,43 @@ public class NumberTriangle {
         InputStream inputStream = NumberTriangle.class.getClassLoader().getResourceAsStream(fname);
         BufferedReader br = new BufferedReader(new InputStreamReader(inputStream));
 
-
-        // TODO define any variables that you want to use to store things
-
-        // will need to return the top of the NumberTriangle,
-        // so might want a variable for that.
-        NumberTriangle top = null;
+        ArrayList<ArrayList<Integer>> rows = new ArrayList<>();
 
         String line = br.readLine();
         while (line != null) {
-
-            // remove when done; this line is included so running starter code prints the contents of the file
-            System.out.println(line);
-
-            // TODO process the line
-
-            //read the next line
+            ArrayList<Integer> list = new ArrayList<>();
+            String[] row = line.split(" ");
+            for  (int i = 0; i < row.length; i++) {
+                list.add(Integer.parseInt(row[i]));
+            }
+            rows.add(list);
             line = br.readLine();
         }
+
         br.close();
-        return top;
+
+        ArrayList<ArrayList<NumberTriangle>> built = new ArrayList<>();
+        for (int i = rows.size()-1; i >= 0; i--) {
+            ArrayList<NumberTriangle> currRow = new ArrayList<>();
+
+            if (i == rows.size()-1) {
+                for (int k = 0; k < rows.get(i).size(); k++) {
+                    currRow.add(new NumberTriangle(rows.get(i).get(k)));
+                }
+                built.add(currRow);
+            }
+            else {
+                for (int k = 0; k < rows.get(i).size(); k++) {
+                    NumberTriangle curr = new NumberTriangle(rows.get(i).get(k));
+                    curr.setLeft(built.get(0).get(k));
+                    curr.setRight(built.get(0).get(k+1));
+                    currRow.add(curr);
+                }
+
+            }
+            built.add(0, currRow);
+        }
+        return built.get(0).get(0);
     }
 
     public static void main(String[] args) throws IOException {
